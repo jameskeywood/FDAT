@@ -16,7 +16,10 @@
           python-pkgs.duckdb
           python-pkgs.pandas
           python-pkgs.pyarrow
+          python-pkgs.jinja2
+          python-pkgs.matplotlib
         ]))
+        pkgs.duckdb
       ];
     };
 
