@@ -3,6 +3,7 @@ from jinja2 import Template
 import duckdb
 import logging
 
+
 logger = logging.getLogger(__name__)
 
 
@@ -22,19 +23,23 @@ class TransformationPipeline:
             )
             self.conn.execute(sql)
 
-    def run(self, *, run_date, dataset_id: str):
+    def run(self, *, run_date, dataset_id: str, price_source: str, recommendation_source: str):
         for file in sorted((self.sql_path / "schema").glob("*.sql")):
 
             self._run_sql_file(run_date=run_date,
                                dataset_id=dataset_id,
                                path=file)
 
-        for file in sorted((self.sql_path / "models").glob("*.sql")):
 
-            self._run_sql_file(run_date=run_date,
-                               dataset_id=dataset_id,
-                               path=file)
+        self._run_sql_file(
+            run_date=run_date,
+            dataset_id=dataset_id,
+            path=self.sql_path / "models" / (price_source + "_prices.sql"))
 
+        self._run_sql_file(
+            run_date=run_date,
+            dataset_id=dataset_id,
+            path=self.sql_path / "models" / (recommendation_source + "_recommendations.sql"))
 
         logger.info("Transformation complete")
 

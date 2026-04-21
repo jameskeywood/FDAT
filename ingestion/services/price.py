@@ -1,17 +1,15 @@
 import logging
 from datetime import datetime
-from ingestion.clients.yahoo_client import YahooFinanceClient
+from ingestion.services.base import FetchService
 from ingestion.storage.parquet_store import ParquetStore
 
 
 logger = logging.getLogger(__name__)
 
 
-class FetchPriceService:
-    def __init__(self, *, run_date, dataset_id: str):
-        self.run_date = run_date
-        self.dataset_id = dataset_id
-        self.client = YahooFinanceClient()
+class PriceFetchService(FetchService):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.store = ParquetStore("data/raw/prices")
 
 
@@ -32,13 +30,12 @@ class FetchPriceService:
             try:
                 logger.info(f"Fetching {symbol} price")
 
-                df = self.client.fetch_price(symbol, start)
+                df = self.client.fetch_price(symbol, start, end)
 
                 df.reset_index(inplace=True)
                 df["run_date"] = self.run_date
                 df["dataset_id"] = self.dataset_id
                 df["ingested_at"] = datetime.utcnow()
-                df["symbol"] = symbol
 
                 if df is not None:
                     self.store.save(self.run_date, self.dataset_id, df)

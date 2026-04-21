@@ -4,12 +4,12 @@ SELECT
 	dataset_id,
 
     symbol,
-    Date AS timestamp,
-    Open AS open,
-    High AS high,
-    Low AS low,
-    Close AS close,
-    Volume AS volume,
+    Date as date,
+    Open as open,
+    High as high,
+    Low as low,
+    Close as close,
+    Volume as volume,
 
     source,
     ingested_at

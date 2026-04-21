@@ -18,6 +18,7 @@
           python-pkgs.pyarrow
           python-pkgs.jinja2
           python-pkgs.matplotlib
+          python-pkgs.mplfinance
         ]))
         pkgs.duckdb
       ];

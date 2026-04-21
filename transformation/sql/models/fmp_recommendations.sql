@@ -4,12 +4,12 @@ SELECT
 	dataset_id,
 
     symbol,
-    period,
-    strongBuy AS strong_buy,
-    buy,
-    hold,
-    sell,
-    strongSell AS strong_sell,
+	date,
+    analystRatingsStrongBuy as strong_buy,
+    analystRatingsBuy as buy,
+    analystRatingsHold as hold,
+    analystRatingsSell as sell,
+    analystRatingsStrongSell as strong_sell,
 
 	source,
     ingested_at

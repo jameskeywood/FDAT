@@ -1,21 +1,19 @@
 import logging
 from datetime import datetime
-from ingestion.clients.yahoo_client import YahooFinanceClient
+from ingestion.services.base import FetchService
 from ingestion.storage.parquet_store import ParquetStore
 
 
 logger = logging.getLogger(__name__)
 
 
-class FetchRecommendationService:
-    def __init__(self, *, run_date, dataset_id: str):
-        self.run_date = run_date
-        self.dataset_id = dataset_id
-        self.client = YahooFinanceClient()
+class RecommendationFetchService(FetchService):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.store = ParquetStore("data/raw/recommendations")
 
 
-    def run(self, symbols):
+    def run(self, symbols, limit):
         logger.info(f"Starting recommendation ingestion for {len(symbols)} symbols")
 
         for symbol in symbols:
@@ -23,13 +21,12 @@ class FetchRecommendationService:
             try:
                 logger.info(f"Fetching {symbol} recommendation")
 
-                df = self.client.fetch_recommendation(symbol)
+                df = self.client.fetch_recommendation(symbol, limit)
 
                 df.reset_index(inplace=True)
                 df["run_date"] = self.run_date
                 df["dataset_id"] = self.dataset_id
                 df["ingested_at"] = datetime.utcnow()
-                df["symbol"] = symbol
 
                 if df is not None:
                     self.store.save(self.run_date, self.dataset_id, df)

@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS recommendations (
 	batch_id TEXT,
 
     symbol TEXT,
-    period TEXT,
+	date TIMESTAMP,
     strong_buy INTEGER,
     buy INTEGER,
     hold INTEGER,
@@ -13,6 +13,6 @@ CREATE TABLE IF NOT EXISTS recommendations (
 	source TEXT,
 	ingested_at TIMESTAMP,
 
-    PRIMARY KEY(run_date, batch_id, symbol)
+    PRIMARY KEY(date, batch_id, symbol)
 );
 

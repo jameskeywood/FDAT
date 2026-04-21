@@ -1,4 +1,5 @@
 import yfinance as yf
+from datetime import datetime
 
 
 class YahooFinanceClient:
@@ -29,19 +30,25 @@ class YahooFinanceClient:
         if df.empty:
             return None
 
+        df["symbol"] = symbol
         df["source"] = "yahoo"
 
         return df
 
 
-    def fetch_recommendation(self, symbol: str):
+    def fetch_recommendation(self,
+                             symbol: str,
+                             limit: int = 4,
+                             interval: str = "1mo"):
+
         ticker = yf.Ticker(symbol)
         df = ticker.recommendations
-        df = df[df["period"] == "0m"].copy()
 
         if df.empty:
             return None
 
+        df["symbol"] = symbol
+        df["date"] = datetime.utcnow()
         df["source"] = "yahoo"
 
         return df

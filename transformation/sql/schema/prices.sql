@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS prices (
 	batch_id TEXT,
 
     symbol TEXT,
-    timestamp TIMESTAMP,
+    date TIMESTAMP,
     open DOUBLE,
     high DOUBLE,
     low DOUBLE,
@@ -13,6 +13,6 @@ CREATE TABLE IF NOT EXISTS prices (
 	source TEXT,
 	ingested_at TIMESTAMP,
 
-    PRIMARY KEY(timestamp, batch_id, symbol)
+    PRIMARY KEY(date, batch_id, symbol)
 );
 

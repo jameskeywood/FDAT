@@ -1,6 +1,6 @@
 SELECT
     symbol,
-    timestamp,
+    date,
     open,
     high,
     low,
@@ -8,4 +8,4 @@ SELECT
     volume
 FROM prices
 WHERE symbol = ?
-ORDER BY timestamp
+ORDER BY date
