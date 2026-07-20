@@ -1,5 +1,9 @@
+from ingestion.models.price import Price
+from ingestion.models.recommendation import Recommendation
+
 import yfinance as yf
-from datetime import datetime
+from datetime import date
+from dateutil.relativedelta import relativedelta
 
 
 class YahooFinanceClient:
@@ -21,7 +25,7 @@ class YahooFinanceClient:
         symbol: str,
         start: str | None = None,
         end: str | None = None,
-        interval: str = "1d"):
+        interval: str = "1d") -> list[Price] | None:
 
         ticker = yf.Ticker(symbol)
 
@@ -30,26 +34,65 @@ class YahooFinanceClient:
         if df.empty:
             return None
 
-        df["symbol"] = symbol
-        df["source"] = "yahoo"
+        df = df.reset_index()
+        prices = []
 
-        return df
+        for row in df.to_dict("records"):
+            prices.append(
+                self._map_price(symbol, row)        
+            )
 
+        return prices
+
+    def _map_price(self, symbol, row):
+        return Price(symbol=symbol,
+                     timestamp=row["Date"].tz_convert("UTC").tz_localize(None),
+
+                     open=float(row["Open"]),
+                     high=float(row["High"]),
+                     low=float(row["Low"]),
+                     close=float(row["Close"]),
+                     volume=int(row["Volume"]),
+
+                     source="yahoo")
 
     def fetch_recommendation(self,
                              symbol: str,
                              limit: int = 4,
-                             interval: str = "1mo"):
+                             interval: str = "1mo") -> list[Recommendation] | None:
 
         ticker = yf.Ticker(symbol)
         df = ticker.recommendations
 
         if df.empty:
             return None
+        
+        # limit doesn't work in Yahoo API
+        # so implement it ourselves, provides 4 months
+        df = df.head(min(limit, 4))
 
-        df["symbol"] = symbol
-        df["date"] = datetime.utcnow()
-        df["source"] = "yahoo"
+        recommendations = []
 
-        return df
+        for row in df.to_dict("records"):
+            recommendations.append(
+                    self._map_recommendation(symbol, row)
+            )
+
+        return recommendations
+
+    def _map_recommendation(self, symbol, row):
+        # calculate date based on period
+        months=abs(int(row["period"].replace("m", "")))
+        recommendation_date = date.today() - relativedelta(months=months)
+
+        return Recommendation(symbol=symbol,
+                              date=recommendation_date,
+
+                              strongBuy=int(row["strongBuy"]),
+                              buy=int(row["buy"]),
+                              hold=int(row["hold"]),
+                              sell=int(row["sell"]),
+                              strongSell=int(row["strongSell"]),
+
+                              source="yahoo")
 

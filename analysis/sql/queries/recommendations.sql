@@ -1,11 +1,11 @@
 SELECT
     symbol,
 	date,
-    strong_buy,
+    strongBuy,
     buy,
     hold,
     sell,
-    strong_sell,
+    strongSell,
 FROM recommendations
 WHERE symbol = ?
 ORDER BY date

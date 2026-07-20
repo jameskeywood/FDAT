@@ -67,15 +67,12 @@ def ingest_recommendation(run_date: str,
     logging.info(f"Finished recommendation ingestion for batch {dataset_id}, date {run_date}")
 
 
-def transform(run_date, dataset_id, price_source, recommendation_source):
+def transform(run_date, dataset_id): # currently just passing these to print...
     logging.info(f"Starting transformation for batch {dataset_id}, date {run_date}")
 
     pipeline = TransformationPipeline()
 
-    pipeline.run(run_date=run_date,
-                 dataset_id=dataset_id,
-                 price_source=price_source,
-                 recommendation_source=recommendation_source)
+    pipeline.run()
 
     logging.info(f"Finished transformation for batch {dataset_id}, date {run_date}")
 
@@ -110,7 +107,7 @@ def run_backfill():
     ingest_price(run_date, dataset_id, symbols, price_source, "2020-01-01", run_date)
     ingest_recommendation(run_date, dataset_id, symbols, recommendation_source, 10)
 
-    transform(run_date, dataset_id, price_source, recommendation_source)
+    transform(run_date, dataset_id)
 
     analyse(symbols)
 
@@ -127,7 +124,7 @@ def run_batch():
     ingest_price(run_date, dataset_id, symbols, price_source)
     ingest_recommendation(run_date, dataset_id, symbols, recommendation_source, 1)
 
-    transform(run_date, dataset_id, price_source, recommendation_source)
+    transform(run_date, dataset_id)
 
     analyse(symbols)
 

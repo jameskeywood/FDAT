@@ -1,8 +1,7 @@
 import logging
-from datetime import datetime
 from ingestion.clients.yahoo import YahooFinanceClient
 from ingestion.clients.fmp import FmpClient
-from ingestion.storage.parquet_store import ParquetStore
+from ingestion.storage.iceberg import IcebergWriter
 
 
 logger = logging.getLogger(__name__)
@@ -19,3 +18,4 @@ class FetchService:
         self.run_date = run_date
         self.dataset_id = dataset_id
         self.client = CLIENTS[source]
+        self.writer = IcebergWriter()
