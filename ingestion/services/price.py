@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime
 from ingestion.services.base import FetchService
-from ingestion.storage.parquet_store import ParquetStore
+#from ingestion.storage.parquet_store import ParquetStore
 
 
 logger = logging.getLogger(__name__)
@@ -10,7 +10,6 @@ logger = logging.getLogger(__name__)
 class PriceFetchService(FetchService):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.store = ParquetStore("data/raw/prices")
 
 
     def run(self,
@@ -30,16 +29,21 @@ class PriceFetchService(FetchService):
             try:
                 logger.info(f"Fetching {symbol} price")
 
-                df = self.client.fetch_price(symbol, start, end)
+                models = self.client.fetch_price(symbol, start, end)
 
-                df.reset_index(inplace=True)
-                df["run_date"] = self.run_date
-                df["dataset_id"] = self.dataset_id
-                df["ingested_at"] = datetime.utcnow()
+                #df.reset_index(inplace=True)
+                #df["run_date"] = self.run_date
+                #df["dataset_id"] = self.dataset_id
+                #df["ingested_at"] = datetime.utcnow()
 
-                if df is not None:
-                    self.store.save(self.run_date, self.dataset_id, df)
-                    logger.info(f"Saved price data for {symbol} ({len(df)} rows)")
+                if models is not None:
+                    #self.store.save(self.run_date, self.dataset_id, df)
+
+                    self.writer.write(self.run_date,
+                                      self.dataset_id,
+                                      "market.prices",
+                                      models)
+                    logger.info(f"Saved price data for {symbol} ({len(models)} rows)")
                 else:
                     logger.warning(f"No price data returned for {symbol}")
 

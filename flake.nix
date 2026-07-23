@@ -1,5 +1,5 @@
 {
-  description = "Financial ingestion service";
+  description = "Free Data Analysis Tool";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
@@ -13,12 +13,15 @@
       buildInputs = [
         (pkgs.python3.withPackages (python-pkgs: [
           python-pkgs.yfinance
-          python-pkgs.duckdb
-          python-pkgs.pandas
+          python-pkgs.pyiceberg
           python-pkgs.pyarrow
+          python-pkgs.pydantic
+          python-pkgs.pandas
+          python-pkgs.duckdb
           python-pkgs.jinja2
           python-pkgs.matplotlib
           python-pkgs.mplfinance
+          python-pkgs.sqlalchemy
         ]))
         pkgs.duckdb
       ];

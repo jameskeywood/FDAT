@@ -5,6 +5,8 @@ from datetime import datetime, date
 from ingestion.services.price import PriceFetchService
 from ingestion.services.recommendation import RecommendationFetchService
 
+from ingestion.storage.iceberg import IcebergWriter
+
 from transformation.pipeline import TransformationPipeline
 
 from analysis.services.price import PriceAnalysisService
@@ -17,128 +19,106 @@ from config.data import SOURCES
 from util.env import load_env
 
 
-def get_run_context():
-    """Return consistent run metadata."""
-    return {
-        "run_date": date.today(),
-        "dataset_id": uuid.uuid4().hex[:12],
-        "symbols": SYMBOLS,
-        "price_source": SOURCES["price"],
-        "recommendation_source": SOURCES["recommendation"]
-    }
+class FDATApplication:
+
+    def __init__(self):
+        self.run_date = str(date.today())
+        self.dataset_id = uuid.uuid4().hex[:12]
+        self.symbols = SYMBOLS
+        self.price_source = SOURCES["price"]
+        self.recommendation_source = SOURCES["recommendation"]
+        self.writer = IcebergWriter()
 
 
-def ingest_price(run_date: str,
-                 dataset_id: str,
-                 symbols: list[str],
-                 price_source: str,
-                 start: str | None = None,
-                 end: str | None = None):
+    def ingest_price(self,start: str | None = None, end: str | None = None):
 
-    logging.info(f"Starting price ingestion for batch {dataset_id}, date {run_date}")
+        logging.info(f"Starting price ingestion for batch {self.dataset_id}, date {self.run_date}")
 
-    price_ingestion = PriceFetchService(
-        run_date=run_date,
-        dataset_id=dataset_id,
-        source=price_source
-    )
+        price_ingestion = PriceFetchService(
+            run_date=self.run_date,
+            dataset_id=self.dataset_id,
+            source=self.price_source,
+            writer=self.writer
+        )
 
-    price_ingestion.run(SYMBOLS, start, end)
+        price_ingestion.run(self.symbols, start, end)
 
-    logging.info(f"Finished price ingestion for batch {dataset_id}, date {run_date}")
+        logging.info(f"Finished price ingestion for batch {self.dataset_id}, date {self.run_date}")
 
 
-def ingest_recommendation(run_date: str, 
-                          dataset_id: str,
-                          symbols: list[str],
-                          recommendation_source: str,
-                          limit: int):
+    def ingest_recommendation(self, limit: int):
 
-    logging.info(f"Starting recommendation ingestion for batch {dataset_id}, date {run_date}")
+        logging.info(f"Starting recommendation ingestion for batch {self.dataset_id}, date {self.run_date}")
 
-    recommendation_ingestion = RecommendationFetchService(
-        run_date=run_date,
-        dataset_id=dataset_id,
-        source=recommendation_source
-    )
+        recommendation_ingestion = RecommendationFetchService(
+            run_date=self.run_date,
+            dataset_id=self.dataset_id,
+            source=self.recommendation_source,
+            writer=self.writer
+        )
 
-    recommendation_ingestion.run(SYMBOLS, limit)
- 
-    logging.info(f"Finished recommendation ingestion for batch {dataset_id}, date {run_date}")
+        recommendation_ingestion.run(self.symbols, limit)
+     
+        logging.info(f"Finished recommendation ingestion for batch {self.dataset_id}, date {self.run_date}")
 
 
-def transform(run_date, dataset_id, price_source, recommendation_source):
-    logging.info(f"Starting transformation for batch {dataset_id}, date {run_date}")
+    def transform(self):
+        logging.info(f"Starting transformation for batch {self.dataset_id}, date {self.run_date}")
 
-    pipeline = TransformationPipeline()
+        pipeline = TransformationPipeline()
 
-    pipeline.run(run_date=run_date,
-                 dataset_id=dataset_id,
-                 price_source=price_source,
-                 recommendation_source=recommendation_source)
+        pipeline.run()
 
-    logging.info(f"Finished transformation for batch {dataset_id}, date {run_date}")
+        logging.info(f"Finished transformation for batch {self.dataset_id}, date {self.run_date}")
 
 
-def analyse(symbols):
-    logging.info(f"Starting analysis")
+    def analyse(self):
+        logging.info(f"Starting analysis")
 
-    pa_service = PriceAnalysisService()
-    ra_service = RecommendationAnalysisService()
+        pa_service = PriceAnalysisService()
+        ra_service = RecommendationAnalysisService()
 
-    for symbol in symbols:
-        price_df = pa_service.get_prices(symbol)
-        recommendation_df = ra_service.get_recommendations(symbol)
+        for symbol in self.symbols:
+            price_df = pa_service.get_prices(symbol)
+            recommendation_df = ra_service.get_recommendations(symbol)
 
-        if not price_df.empty:
-            plot_price(symbol, price_df, output=f"data/graphs/{symbol}_price.png")
-        if not price_df.empty and not recommendation_df.empty:
-            plot_price_and_analyst_consensus(symbol, price_df, recommendation_df, output=f"data/graphs/{symbol}_price_and_rec.png")
-    
-    logging.info(f"Finished analysis")
-
-
-def run_backfill():
-    context = get_run_context()
-    
-    run_date = context["run_date"]
-    dataset_id = context["dataset_id"]
-    symbols = context["symbols"]
-    price_source = context["price_source"]
-    recommendation_source = context["recommendation_source"]
-
-    ingest_price(run_date, dataset_id, symbols, price_source, "2020-01-01", run_date)
-    ingest_recommendation(run_date, dataset_id, symbols, recommendation_source, 10)
-
-    transform(run_date, dataset_id, price_source, recommendation_source)
-
-    analyse(symbols)
+            if not price_df.empty:
+                plot_price(symbol, price_df, output=f"data/graphs/{symbol}_price.png")
+            if not price_df.empty and not recommendation_df.empty:
+                plot_price_and_analyst_consensus(symbol, price_df, recommendation_df, output=f"data/graphs/{symbol}_price_and_rec.png")
+        
+        logging.info(f"Finished analysis")
 
 
-def run_batch():
-    context = get_run_context()
-    
-    run_date = context["run_date"]
-    dataset_id = context["dataset_id"]
-    symbols = context["symbols"]
-    price_source = context["price_source"]
-    recommendation_source = context["recommendation_source"]
+    def run_backfill(self):
+        self.ingest_price("2026-01-01", self.run_date)
+        self.ingest_recommendation(10)
 
-    ingest_price(run_date, dataset_id, symbols, price_source)
-    ingest_recommendation(run_date, dataset_id, symbols, recommendation_source, 1)
+        self.transform()
 
-    transform(run_date, dataset_id, price_source, recommendation_source)
+        self.analyse()
 
-    analyse(symbols)
 
+    def run_batch(self):
+        self.ingest_price()
+        self.ingest_recommendation(1)
+
+        self.transform()
+
+        self.analyse()
+
+
+    def run(self):
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+        )
+
+        load_env()
+
+        self.run_backfill()
+        #self.run_batch()
 
 if __name__ == "__main__":
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
-    )
-
-    load_env()
-
-    run_backfill()
-    #run_batch()
+    app = FDATApplication()
+    app.run()

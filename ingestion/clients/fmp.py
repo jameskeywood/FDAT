@@ -2,6 +2,10 @@ import os
 import pandas as pd
 import requests
 
+from ingestion.models.recommendation import Recommendation
+
+from datetime import datetime, UTC
+
 
 class FmpClient:
 
@@ -32,6 +36,26 @@ class FmpClient:
         if df.empty:
             return None
 
-        df["source"] = "fmp"
+        recommendations = []
 
-        return df
+        for row in df.to_dict("records"):
+            recommendations.append(
+                    self._map_recommendation(row)
+            )
+
+        return recommendations
+
+
+    def _map_recommendation(self, row):
+        timestamp = datetime.fromisoformat(row["date"]).replace(tzinfo=UTC)
+
+        return Recommendation(symbol=str(row["symbol"]),
+                              timestamp=timestamp,
+
+                              strongBuy=int(row["analystRatingsStrongBuy"]),
+                              buy=int(row["analystRatingsBuy"]),
+                              hold=int(row["analystRatingsHold"]),
+                              sell=int(row["analystRatingsSell"]),
+                              strongSell=int(row["analystRatingsStrongSell"]),
+
+                              source="fmp")

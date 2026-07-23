@@ -1,11 +1,11 @@
 SELECT
     symbol,
-	date,
-    strong_buy,
+	timestamp,
+    strongBuy,
     buy,
     hold,
     sell,
-    strong_sell,
+    strongSell,
 FROM recommendations
 WHERE symbol = ?
-ORDER BY date
+ORDER BY timestamp

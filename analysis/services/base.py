@@ -5,7 +5,7 @@ from pathlib import Path
 
 class AnalysisService:
     def __init__(self):
-        self.db_path = "data/warehouse.duckdb"
+        self.db_path = "data/analytics.duckdb"
         self.sql_dir = Path(__file__).resolve().parents[1] / "sql" / "queries"
 
     def _query(self, sql: str, params=None) -> pd.DataFrame:
