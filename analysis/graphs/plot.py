@@ -1,71 +1,90 @@
-from analysis.math.recommendation import get_analyst_consensus_score
-
 from pathlib import Path
-import pandas as pd
+import logging
+
 import matplotlib.pyplot as plt
 import mplfinance as mpf
-import logging
+import pandas as pd
+
+from analysis.math.recommendation import get_analyst_consensus_score
 
 
 logger = logging.getLogger(__name__)
 
 
-def plot_price(symbol: str, df, output: str):
+def plot_price(symbol: str, df: pd.DataFrame, output: str):
     logger.info(f"Creating graph for {symbol} from {len(df)} rows")
 
-    fig, ax = plt.subplots()
+    df = df.sort_values("timestamp")
 
-    ax.plot(df["date"], df["close"])
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    ax.plot(df["timestamp"], df["close"])
     ax.set_title(f"{symbol} Price")
     ax.set_xlabel("Time")
     ax.set_ylabel("Price")
 
     fig.tight_layout()
 
-    path = Path(output)
-    path.parent.mkdir(parents=True, exist_ok=True)
-
+    Path(output).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output)
     plt.close(fig)
 
 
-def plot_price_and_analyst_consensus(symbol: str, price_df: pd.DataFrame, recommendation_df: pd.DataFrame, output: str):
-    df = price_df.copy()
-    df["date"] = pd.to_datetime(df["date"]).dt.normalize()
-    df = df.set_index("date")
+def plot_price_and_analyst_consensus(
+    symbol: str,
+    price_df: pd.DataFrame,
+    recommendation_df: pd.DataFrame,
+    output: str,
+):
+    logger.info(f"Creating graph for {symbol}")
 
-    rec = recommendation_df.copy()
-    rec["date"] = pd.to_datetime(rec["date"]).dt.normalize()
+    prices = price_df.copy().sort_values("timestamp")
+    recommendations = recommendation_df.copy().sort_values("timestamp")
 
-    rec["score"] = rec.apply(
-        lambda r: get_analyst_consensus_score(r["strong_buy"], r["buy"], r["hold"], r["sell"], r["strong_sell"]),
-        axis=1
+    recommendations["score"] = recommendations.apply(
+        lambda r: get_analyst_consensus_score(
+            r["strongBuy"],
+            r["buy"],
+            r["hold"],
+            r["sell"],
+            r["strongSell"],
+        ),
+        axis=1,
     )
 
-    df = pd.merge_asof(df.sort_index(), rec.sort_values("date")[["date", "score"]], left_index=True, right_on="date", direction="backward").set_index("date")
+    prices = pd.merge_asof(
+        prices,
+        recommendations[["timestamp", "score"]],
+        on="timestamp",
+        direction="backward",
+    )
 
-    custom_style = mpf.make_mpf_style(base_mpf_style='yahoo', y_on_right=False)
+    prices = prices.set_index("timestamp")
 
-    ap = mpf.make_addplot(
-        df["score"],
+    custom_style = mpf.make_mpf_style(
+        base_mpf_style="yahoo",
+        y_on_right=False,
+    )
+
+    consensus = mpf.make_addplot(
+        prices["score"],
         secondary_y=True,
         ylim=(1, 5),
         ylabel="Consensus score",
         color="royalblue",
-        width=2
+        width=2,
     )
 
     Path(output).parent.mkdir(parents=True, exist_ok=True)
 
     mpf.plot(
-        df,
+        prices,
         type="candle",
         style=custom_style,
-        addplot=ap,
+        addplot=consensus,
         title=f"\n{symbol} Price & Analyst Consensus",
         ylabel="Price ($)",
         figsize=(12, 7),
         tight_layout=True,
-        savefig=output
+        savefig=output,
     )
-

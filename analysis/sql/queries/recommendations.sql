@@ -1,6 +1,6 @@
 SELECT
     symbol,
-	date,
+	timestamp,
     strongBuy,
     buy,
     hold,
@@ -8,4 +8,4 @@ SELECT
     strongSell,
 FROM recommendations
 WHERE symbol = ?
-ORDER BY date
+ORDER BY timestamp

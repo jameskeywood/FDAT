@@ -4,6 +4,8 @@ import requests
 
 from ingestion.models.recommendation import Recommendation
 
+from datetime import datetime, UTC
+
 
 class FmpClient:
 
@@ -45,8 +47,10 @@ class FmpClient:
 
 
     def _map_recommendation(self, row):
+        timestamp = datetime.fromisoformat(row["date"]).replace(tzinfo=UTC)
+
         return Recommendation(symbol=str(row["symbol"]),
-                              date=row["date"],
+                              timestamp=timestamp,
 
                               strongBuy=int(row["analystRatingsStrongBuy"]),
                               buy=int(row["analystRatingsBuy"]),

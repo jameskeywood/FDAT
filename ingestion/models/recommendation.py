@@ -1,10 +1,10 @@
 from ingestion.models.iceberg import IcebergModel
 
-from datetime import date
+from datetime import datetime
 
 class Recommendation(IcebergModel):
     symbol: str
-    date: date
+    timestamp: datetime
 
     strongBuy: int
     buy: int

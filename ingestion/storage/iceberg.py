@@ -1,6 +1,9 @@
 from pyiceberg.catalog import load_catalog
 from pyiceberg.schema import Schema
 
+from pyiceberg.partitioning import PartitionSpec, PartitionField
+from pyiceberg.transforms import IdentityTransform
+
 from ingestion.models.iceberg import IcebergModel
 from ingestion.models.price import Price
 from ingestion.models.recommendation import Recommendation
@@ -46,19 +49,41 @@ class IcebergWriter:
         identifier = "market.prices"
 
         if not self.catalog.table_exists(identifier):
+            schema = Price.iceberg_schema()
+            partition_spec = self._create_partition_spec(schema)
+
             self.catalog.create_table(
                 identifier=identifier,
-                schema=Price.iceberg_schema()
+                schema=schema,
+                partition_spec=partition_spec
             )
 
     def _create_recommendations_table(self) -> None:
         identifier="market.recommendations"
 
         if not self.catalog.table_exists(identifier):
+            schema = Recommendation.iceberg_schema()
+            partition_spec = self._create_partition_spec(schema)
+
             self.catalog.create_table(
                 identifier=identifier,
-                schema=Recommendation.iceberg_schema()
+                schema=schema,
+                partition_spec=partition_spec
             )
+
+    def _create_partition_spec(self, schema) -> PartitionSpec:
+        symbol_field = schema.find_field("symbol")
+
+        partition_spec = PartitionSpec(
+            PartitionField(
+                source_id=symbol_field.field_id,
+                field_id=1000,
+                transform=IdentityTransform(),
+                name="symbol"
+            )
+        )
+
+        return partition_spec
 
     def write(self, 
               run_date,

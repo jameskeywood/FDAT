@@ -16,7 +16,7 @@ from pyiceberg.types import (
     DoubleType,
     BooleanType,
     DateType,
-    TimestampType,
+    TimestamptzType,
 )
 
 from typing import ClassVar
@@ -30,7 +30,7 @@ class IcebergModel(BaseModel):
         float: DoubleType,
         bool: BooleanType,
         date: DateType,
-        datetime: TimestampType,
+        datetime: TimestamptzType,
     }
 
     @classmethod

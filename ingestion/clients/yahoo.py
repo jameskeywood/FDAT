@@ -2,7 +2,7 @@ from ingestion.models.price import Price
 from ingestion.models.recommendation import Recommendation
 
 import yfinance as yf
-from datetime import date
+from datetime import datetime, UTC
 from dateutil.relativedelta import relativedelta
 
 
@@ -46,7 +46,7 @@ class YahooFinanceClient:
 
     def _map_price(self, symbol, row):
         return Price(symbol=symbol,
-                     timestamp=row["Date"].tz_convert("UTC").tz_localize(None),
+                     timestamp=row["Date"].tz_convert("UTC"),
 
                      open=float(row["Open"]),
                      high=float(row["High"]),
@@ -83,10 +83,10 @@ class YahooFinanceClient:
     def _map_recommendation(self, symbol, row):
         # calculate date based on period
         months=abs(int(row["period"].replace("m", "")))
-        recommendation_date = date.today() - relativedelta(months=months)
+        recommendation_date = datetime.now(UTC) - relativedelta(months=months)
 
         return Recommendation(symbol=symbol,
-                              date=recommendation_date,
+                              timestamp=recommendation_date,
 
                               strongBuy=int(row["strongBuy"]),
                               buy=int(row["buy"]),
