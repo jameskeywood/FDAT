@@ -22,8 +22,6 @@ from fdat.util.env import load_env
 class FDATApplication:
 
     def __init__(self):
-        self.run_date = str(date.today())
-        self.dataset_id = uuid.uuid4().hex[:12]
         self.symbols = SYMBOLS
         self.price_source = SOURCES["price"]
         self.recommendation_source = SOURCES["recommendation"]
@@ -32,44 +30,40 @@ class FDATApplication:
 
     def ingest_price(self,start: str | None = None, end: str | None = None):
 
-        logging.info(f"Starting price ingestion for batch {self.dataset_id}, date {self.run_date}")
+        logging.info("Starting price ingestion")
 
         price_ingestion = PriceFetchService(
-            run_date=self.run_date,
-            dataset_id=self.dataset_id,
             source=self.price_source,
             writer=self.writer
         )
 
         price_ingestion.run(self.symbols, start, end)
 
-        logging.info(f"Finished price ingestion for batch {self.dataset_id}, date {self.run_date}")
+        logging.info("Finished price ingestion")
 
 
     def ingest_recommendation(self, limit: int):
 
-        logging.info(f"Starting recommendation ingestion for batch {self.dataset_id}, date {self.run_date}")
+        logging.info("Starting recommendation ingestion")
 
         recommendation_ingestion = RecommendationFetchService(
-            run_date=self.run_date,
-            dataset_id=self.dataset_id,
             source=self.recommendation_source,
             writer=self.writer
         )
 
         recommendation_ingestion.run(self.symbols, limit)
      
-        logging.info(f"Finished recommendation ingestion for batch {self.dataset_id}, date {self.run_date}")
+        logging.info("Finished recommendation ingestion")
 
 
     def transform(self):
-        logging.info(f"Starting transformation for batch {self.dataset_id}, date {self.run_date}")
+        logging.info(f"Starting transformation")
 
         pipeline = TransformationPipeline()
 
         pipeline.run()
 
-        logging.info(f"Finished transformation for batch {self.dataset_id}, date {self.run_date}")
+        logging.info(f"Finished transformation")
 
 
     def analyse(self):
@@ -91,7 +85,7 @@ class FDATApplication:
 
 
     def run_backfill(self):
-        self.ingest_price("2026-01-01", self.run_date)
+        self.ingest_price("2026-01-01", str(date.today()))
         self.ingest_recommendation(10)
 
         self.transform()

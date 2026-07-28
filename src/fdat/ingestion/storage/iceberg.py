@@ -86,12 +86,8 @@ class IcebergWriter:
         return partition_spec
 
     def write(self, 
-              run_date,
-              dataset_id,
               table: str,
               models: list[IcebergModel]) -> None:
-
-        # currently doing nothing with run_date + dataset_id
 
         if not models:
             return None

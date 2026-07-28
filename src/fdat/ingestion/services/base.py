@@ -14,8 +14,6 @@ CLIENTS = {
 
 
 class FetchService:
-    def __init__(self, *, run_date, dataset_id: str, source, writer):
-        self.run_date = run_date
-        self.dataset_id = dataset_id
+    def __init__(self, *, source, writer):
         self.client = CLIENTS[source]
         self.writer = writer
