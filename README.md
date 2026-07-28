@@ -10,6 +10,10 @@ Free Data Analysis Tool.
 
 3. Execute `uv sync` then `uv run fdat`
 
+## Diagrams
+
+Please see [the current state and goal state](DIAGRAMS.md).
+
 ## External
 
 JIRA: https://jameskeywood.atlassian.net/jira/software/projects/FDAT/summary
