@@ -31,18 +31,8 @@ class PriceFetchService(FetchService):
 
                 models = self.client.fetch_price(symbol, start, end)
 
-                #df.reset_index(inplace=True)
-                #df["run_date"] = self.run_date
-                #df["dataset_id"] = self.dataset_id
-                #df["ingested_at"] = datetime.utcnow()
-
                 if models is not None:
-                    #self.store.save(self.run_date, self.dataset_id, df)
-
-                    self.writer.write(self.run_date,
-                                      self.dataset_id,
-                                      "market.prices",
-                                      models)
+                    self.writer.write("market.prices", models)
                     logger.info(f"Saved price data for {symbol} ({len(models)} rows)")
                 else:
                     logger.warning(f"No price data returned for {symbol}")

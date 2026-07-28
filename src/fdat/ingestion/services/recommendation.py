@@ -22,18 +22,8 @@ class RecommendationFetchService(FetchService):
 
                 models = self.client.fetch_recommendation(symbol, limit)
 
-                #df.reset_index(inplace=True)
-                #df["run_date"] = self.run_date
-                #df["dataset_id"] = self.dataset_id
-                #df["ingested_at"] = datetime.utcnow()
-
                 if models is not None:
-                    #self.store.save(self.run_date, self.dataset_id, df)
-
-                    self.writer.write(self.run_date,
-                                      self.dataset_id,
-                                      "market.recommendations",
-                                      models)
+                    self.writer.write("market.recommendations", models)
                     logger.info(f"Saved recommendation data for {symbol} ({len(models)} rows)")
                 else:
                     logger.warning(f"No recommendation data returned for {symbol}")
