@@ -7,32 +7,36 @@ flowchart LR
     subgraph Clients
         A[yfinance]
         B[FMP]
+		C[NewsAPI]
+		D[Finnhub]
     end
 
     subgraph Ingestion
-        C[API gateway]
-        D[Normalise to models]
+        E[API gateway]
+        F[Normalise to models]
     end
 	
-	E[(Iceberg warehouse)]
+	G[(Iceberg warehouse)]
 
     subgraph Transformation
-        F[Create database]
+        H[Create database]
     end
 	
-	G[(DuckDB database)]
+	I[(DuckDB database)]
 
 	subgraph User interface
-		H[Analyse data]	
+		J[Analyse data]	
 	end
 
-    A --> C
-    B --> C
-    C --> D
-	D --> E
-	E --> F
+    A --> E
+    B --> E
+    C --> E
+    D --> E
+    E --> F
 	F --> G
 	G --> H
+	H --> I
+	I --> J
 ```
 
 ## Goal state
@@ -42,9 +46,9 @@ flowchart LR
     subgraph Clients
         A[yfinance]
         B[FMP]
-		C[GDELT]
-		D[NewsAPI]
-		E[Finnhub]
+		C[NewsAPI]
+		D[Finnhub]
+		E[GDELT]
     end
 
     subgraph Ingestion

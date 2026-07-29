@@ -54,7 +54,7 @@ class YahooFinanceClient:
                      close=float(row["Close"]),
                      volume=int(row["Volume"]),
 
-                     source="yahoo")
+                     provider="yahoo")
 
     def fetch_recommendation(self,
                              symbol: str,
@@ -94,5 +94,5 @@ class YahooFinanceClient:
                               sell=int(row["sell"]),
                               strongSell=int(row["strongSell"]),
 
-                              source="yahoo")
+                              provider="yahoo")
 

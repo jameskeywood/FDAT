@@ -1,4 +1,5 @@
-SOURCES = {
+PROVIDERS = {
     "price": "yahoo",
-    "recommendation": "fmp"
+    "recommendation": "fmp",
+    "article": "newsapi"
 }

@@ -4,6 +4,7 @@ from datetime import datetime, date
 
 from fdat.ingestion.services.price import PriceFetchService
 from fdat.ingestion.services.recommendation import RecommendationFetchService
+from fdat.ingestion.services.article import ArticleFetchService
 
 from fdat.ingestion.storage.iceberg import IcebergWriter
 
@@ -14,7 +15,7 @@ from fdat.analysis.services.recommendation import RecommendationAnalysisService
 from fdat.analysis.graphs.plot import plot_price, plot_price_and_analyst_consensus
 
 from fdat.config.instruments import SYMBOLS
-from fdat.config.data import SOURCES
+from fdat.config.data import PROVIDERS
 
 from fdat.util.env import load_env
 
@@ -23,8 +24,9 @@ class FDATApplication:
 
     def __init__(self):
         self.symbols = SYMBOLS
-        self.price_source = SOURCES["price"]
-        self.recommendation_source = SOURCES["recommendation"]
+        self.price_provider = PROVIDERS["price"]
+        self.recommendation_provider = PROVIDERS["recommendation"]
+        self.article_provider = PROVIDERS["article"]
         self.writer = IcebergWriter()
 
 
@@ -33,7 +35,7 @@ class FDATApplication:
         logging.info("Starting price ingestion")
 
         price_ingestion = PriceFetchService(
-            source=self.price_source,
+            source=self.price_provider,
             writer=self.writer
         )
 
@@ -47,13 +49,27 @@ class FDATApplication:
         logging.info("Starting recommendation ingestion")
 
         recommendation_ingestion = RecommendationFetchService(
-            source=self.recommendation_source,
+            source=self.recommendation_provider,
             writer=self.writer
         )
 
         recommendation_ingestion.run(self.symbols, limit)
      
         logging.info("Finished recommendation ingestion")
+
+
+    def ingest_article(self, limit: int):
+
+        logging.info("Starting article ingestion")
+
+        article_ingestion = ArticleFetchService(
+            source=self.article_provider,
+            writer=self.writer
+        )
+
+        article_ingestion.run(self.symbols, limit)
+     
+        logging.info("Finished article ingestion")
 
 
     def transform(self):
@@ -87,6 +103,7 @@ class FDATApplication:
     def run_backfill(self):
         self.ingest_price("2026-01-01", str(date.today()))
         self.ingest_recommendation(10)
+        self.ingest_article(100)
 
         self.transform()
 

@@ -12,4 +12,4 @@ class Recommendation(IcebergModel):
     sell: int
     strongSell: int
 
-    source: str
+    provider: str

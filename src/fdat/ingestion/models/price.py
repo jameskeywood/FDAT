@@ -12,4 +12,4 @@ class Price(IcebergModel):
     close: float
     volume: int
 
-    source: str
+    provider: str
