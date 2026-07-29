@@ -36,4 +36,16 @@ class TransformationPipeline:
                 FROM iceberg_scan('{metadata_location}');
             """)
 
+        for table_name in ["articles"]:
+            table = catalog.load_table(f"news.{table_name}")
+
+            metadata_location = table.metadata_location
+
+            self.conn.execute(f"""
+                CREATE OR REPLACE TABLE {table_name} AS
+                SELECT *
+                FROM iceberg_scan('{metadata_location}');
+            """)
+
+
         self.conn.close()
