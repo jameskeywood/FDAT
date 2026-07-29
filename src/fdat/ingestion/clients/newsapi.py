@@ -1,6 +1,8 @@
 import requests
 import os
 
+from datetime import datetime
+
 from fdat.ingestion.models.article import Article
 
 
@@ -11,7 +13,8 @@ class NewsApiClient:
     def fetch_article(
         self,
         symbol: str,
-        limit: int = 100
+        start_time: datetime,
+        end_time: datetime
     ) -> list[Article]:
 
         response = requests.get(
@@ -19,7 +22,9 @@ class NewsApiClient:
             params={
                 "q": symbol,
                 "language": "en",
-                "pageSize": limit,
+                "from": start_time.isoformat(),
+                "to": end_time.isoformat(),
+                "pageSize": 100,
                 "sortBy": "publishedAt",
                 "apiKey": os.getenv("NEWS_API_KEY"),
             },

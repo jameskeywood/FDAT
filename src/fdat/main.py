@@ -1,6 +1,6 @@
 import logging
 import uuid
-from datetime import datetime, date
+from datetime import datetime, date, timedelta, timezone
 
 from fdat.ingestion.services.price import PriceFetchService
 from fdat.ingestion.services.recommendation import RecommendationFetchService
@@ -30,7 +30,7 @@ class FDATApplication:
         self.writer = IcebergWriter()
 
 
-    def ingest_price(self,start: str | None = None, end: str | None = None):
+    def ingest_price(self, start_time, end_time, interval):
 
         logging.info("Starting price ingestion")
 
@@ -39,12 +39,12 @@ class FDATApplication:
             writer=self.writer
         )
 
-        price_ingestion.run(self.symbols, start, end)
+        price_ingestion.run(self.symbols, start_time, end_time, interval)
 
         logging.info("Finished price ingestion")
 
 
-    def ingest_recommendation(self, limit: int):
+    def ingest_recommendation(self, start_time, end_time):
 
         logging.info("Starting recommendation ingestion")
 
@@ -53,12 +53,12 @@ class FDATApplication:
             writer=self.writer
         )
 
-        recommendation_ingestion.run(self.symbols, limit)
+        recommendation_ingestion.run(self.symbols, start_time, end_time)
      
         logging.info("Finished recommendation ingestion")
 
 
-    def ingest_article(self, limit: int):
+    def ingest_article(self, start_time: datetime, end_time: datetime):
 
         logging.info("Starting article ingestion")
 
@@ -67,7 +67,7 @@ class FDATApplication:
             writer=self.writer
         )
 
-        article_ingestion.run(self.symbols, limit)
+        article_ingestion.run(self.symbols, start_time, end_time)
      
         logging.info("Finished article ingestion")
 
@@ -100,19 +100,10 @@ class FDATApplication:
         logging.info(f"Finished analysis")
 
 
-    def run_backfill(self):
-        self.ingest_price("2026-01-01", str(date.today()))
-        self.ingest_recommendation(10)
-        self.ingest_article(100)
-
-        self.transform()
-
-        self.analyse()
-
-
-    def run_batch(self):
-        self.ingest_price()
-        self.ingest_recommendation(1)
+    def run_batch(self, start_time, end_time): 
+        self.ingest_price(start_time, end_time, "1d")
+        self.ingest_recommendation(start_time, end_time)
+        self.ingest_article(start_time, end_time)
 
         self.transform()
 
@@ -127,8 +118,10 @@ class FDATApplication:
 
         load_env()
 
-        self.run_backfill()
-        #self.run_batch()
+        start_time = datetime.now(timezone.utc) - timedelta(days = 30)
+        end_time = datetime.now(timezone.utc)
+
+        self.run_batch(start_time, end_time)
 
 def main():
     app = FDATApplication()

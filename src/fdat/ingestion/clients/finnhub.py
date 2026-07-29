@@ -1,6 +1,8 @@
 import requests
 import os
 
+from datetime import datetime
+
 from fdat.ingestion.models.article import Article
 
 
@@ -11,16 +13,16 @@ class FinnhubClient:
     def fetch_article(
         self,
         symbol: str,
-        from_date: str,
-        to_date: str,
+        start_time: datetime,
+        end_time: datetime,
     ) -> list[Article]:
 
         response = requests.get(
             f"{self.BASE_URL}/company-news",
             params={
                 "symbol": symbol,
-                "from": from_date,
-                "to": to_date,
+                "from": start_time.date().isoformat(), # finnhub API only accepts
+                "to": end_time.date().isoformat(),     # date inputs, not timestamps
                 "token": os.getenv("FINNHUB_API_KEY"),
             },
             timeout=30,
