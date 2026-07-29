@@ -2,6 +2,7 @@ import logging
 
 from fdat.ingestion.clients.yahoo import YahooFinanceClient
 from fdat.ingestion.clients.fmp import FmpClient
+from fdat.ingestion.clients.newsapi import NewsApiClient
 
 
 logger = logging.getLogger(__name__)
@@ -9,7 +10,8 @@ logger = logging.getLogger(__name__)
 
 CLIENTS = {
     "yahoo": YahooFinanceClient(),
-    "fmp": FmpClient()
+    "fmp": FmpClient(),
+    "newsapi": NewsApiClient()
 }
 
 

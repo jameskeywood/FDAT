@@ -9,6 +9,7 @@ from pathlib import Path
 from fdat.ingestion.models.iceberg import IcebergModel
 from fdat.ingestion.models.price import Price
 from fdat.ingestion.models.recommendation import Recommendation
+from fdat.ingestion.models.article import Article
 
 
 class IcebergWriter:
@@ -32,24 +33,28 @@ class IcebergWriter:
             }
         )
 
-        self._create_namespace()
+        self._create_namespaces()
         self._create_tables()
 
-    def _create_namespace(self):
-        self.catalog.create_namespace_if_not_exists(
-            "market"
-        )
+
+    def _create_namespaces(self):
+        self._create_namespace("market")
+        self._create_namespace("news")
+
+
+    def _create_namespace(self, namespace):
+        self.catalog.create_namespace_if_not_exists(namespace)
+
 
     def _create_tables(self) -> None:
-        self._create_prices_table()
-        self._create_recommendations_table()
-        #self.create_news_table()
+        self._create_table("market.prices", Price)
+        self._create_table("market.recommendations", Recommendation)
+        self._create_table("news.articles", Article)
 
-    def _create_prices_table(self) -> None:
-        identifier = "market.prices"
-
+    
+    def _create_table(self, identifier, model) -> None:
         if not self.catalog.table_exists(identifier):
-            schema = Price.iceberg_schema()
+            schema = model.iceberg_schema()
             partition_spec = self._create_partition_spec(schema)
 
             self.catalog.create_table(
@@ -58,18 +63,6 @@ class IcebergWriter:
                 partition_spec=partition_spec
             )
 
-    def _create_recommendations_table(self) -> None:
-        identifier="market.recommendations"
-
-        if not self.catalog.table_exists(identifier):
-            schema = Recommendation.iceberg_schema()
-            partition_spec = self._create_partition_spec(schema)
-
-            self.catalog.create_table(
-                identifier=identifier,
-                schema=schema,
-                partition_spec=partition_spec
-            )
 
     def _create_partition_spec(self, schema) -> PartitionSpec:
         symbol_field = schema.find_field("symbol")
@@ -84,6 +77,7 @@ class IcebergWriter:
         )
 
         return partition_spec
+
 
     def write(self, 
               table: str,
