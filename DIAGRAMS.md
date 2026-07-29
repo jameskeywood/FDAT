@@ -8,33 +8,35 @@ flowchart LR
         A[yfinance]
         B[FMP]
 		C[NewsAPI]
+		D[Finnhub]
     end
 
     subgraph Ingestion
-        D[API gateway]
-        E[Normalise to models]
+        E[API gateway]
+        F[Normalise to models]
     end
 	
-	F[(Iceberg warehouse)]
+	G[(Iceberg warehouse)]
 
     subgraph Transformation
-        G[Create database]
+        H[Create database]
     end
 	
-	H[(DuckDB database)]
+	I[(DuckDB database)]
 
 	subgraph User interface
-		I[Analyse data]	
+		J[Analyse data]	
 	end
 
-    A --> D
-    B --> D
-    C --> D
+    A --> E
+    B --> E
+    C --> E
     D --> E
-	E --> F
+    E --> F
 	F --> G
 	G --> H
 	H --> I
+	I --> J
 ```
 
 ## Goal state

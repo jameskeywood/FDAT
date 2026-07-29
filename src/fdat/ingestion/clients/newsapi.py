@@ -1,4 +1,3 @@
-from datetime import datetime
 import requests
 import os
 
@@ -42,7 +41,8 @@ class NewsApiClient:
         return Article(symbol=symbol,
                        timestamp=row["publishedAt"],
                        title=row["title"],
-                       content=row["content"],
+                       summary=row.get("description"),
+                       content=row.get("content"),
                        source=row["source"]["name"],
                        provider="newsapi")
 

@@ -21,6 +21,7 @@ class ArticleFetchService(FetchService):
                 logger.info(f"Fetching {symbol} articles")
 
                 models = self.client.fetch_article(symbol, limit)
+                #models = self.client.fetch_article(symbol, "2026-07-26", "2026-07-29")
 
                 if models is not None:
                     self.writer.write("news.articles", models)

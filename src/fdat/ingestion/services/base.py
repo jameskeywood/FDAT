@@ -1,17 +1,14 @@
-import logging
-
 from fdat.ingestion.clients.yahoo import YahooFinanceClient
 from fdat.ingestion.clients.fmp import FmpClient
 from fdat.ingestion.clients.newsapi import NewsApiClient
-
-
-logger = logging.getLogger(__name__)
+from fdat.ingestion.clients.finnhub import FinnhubClient
 
 
 CLIENTS = {
     "yahoo": YahooFinanceClient(),
     "fmp": FmpClient(),
-    "newsapi": NewsApiClient()
+    "newsapi": NewsApiClient(),
+    "finnhub": FinnhubClient()
 }
 
 
