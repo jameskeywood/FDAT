@@ -12,7 +12,11 @@ class ArticleFetchService(FetchService):
         super().__init__(*args, **kwargs)
 
 
-    def run(self, symbols, limit):
+    def run(self,
+            symbols: list[str],
+            start_time: datetime,
+            end_time: datetime) -> None:
+
         logger.info(f"Starting article ingestion for {len(symbols)} symbols")
 
         for symbol in symbols:
@@ -20,8 +24,7 @@ class ArticleFetchService(FetchService):
             try:
                 logger.info(f"Fetching {symbol} articles")
 
-                models = self.client.fetch_article(symbol, limit)
-                #models = self.client.fetch_article(symbol, "2026-07-26", "2026-07-29")
+                models = self.client.fetch_article(symbol, start_time, end_time)
 
                 if models is not None:
                     self.writer.write("news.articles", models)

@@ -12,14 +12,14 @@ class FmpClient:
     def fetch_recommendation(
         self,
         symbol: str,
-        limit: int = 1000,
-        interval: str = "1mo"):
+        start_time: datetime,
+        end_time: datetime) -> list[Recommendation]:
 
         url = "https://financialmodelingprep.com/stable/grades-historical"
 
         params = {
             "symbol": symbol,
-            "limit": limit,
+            "limit": 10,
             "apikey": os.getenv("FMP_API_KEY"),
         }
 
@@ -39,16 +39,29 @@ class FmpClient:
         recommendations = []
 
         for row in df.to_dict("records"):
+            timestamp = datetime.fromisoformat(row["date"]).replace(tzinfo=UTC)
+
+            if self._filter_date(timestamp, start_time, end_time):
+                continue
+
             recommendations.append(
-                    self._map_recommendation(row)
+                    self._map_recommendation(timestamp, row)
             )
 
         return recommendations
 
+    
+    def _filter_date(self, timestamp, start_time, end_time):
+        if timestamp < start_time:
+            return True
+        
+        if timestamp > end_time:
+            return True
 
-    def _map_recommendation(self, row):
-        timestamp = datetime.fromisoformat(row["date"]).replace(tzinfo=UTC)
+        return False
 
+
+    def _map_recommendation(self, timestamp, row):
         return Recommendation(symbol=str(row["symbol"]),
                               timestamp=timestamp,
 

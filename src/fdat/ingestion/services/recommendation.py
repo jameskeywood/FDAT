@@ -12,7 +12,11 @@ class RecommendationFetchService(FetchService):
         super().__init__(*args, **kwargs)
 
 
-    def run(self, symbols, limit):
+    def run(self,
+            symbols: list[str],
+            start_time: datetime,
+            end_time: datetime) -> None:
+
         logger.info(f"Starting recommendation ingestion for {len(symbols)} symbols")
 
         for symbol in symbols:
@@ -20,7 +24,7 @@ class RecommendationFetchService(FetchService):
             try:
                 logger.info(f"Fetching {symbol} recommendation")
 
-                models = self.client.fetch_recommendation(symbol, limit)
+                models = self.client.fetch_recommendation(symbol, start_time, end_time)
 
                 if models is not None:
                     self.writer.write("market.recommendations", models)
