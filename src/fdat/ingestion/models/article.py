@@ -8,7 +8,8 @@ class Article(IcebergModel):
     timestamp: datetime
 
     title: str
-    content: str
+    summary: str | None
+    content: str | None
     source: str
 
     provider: str
