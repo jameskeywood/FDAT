@@ -4,6 +4,7 @@ import os
 from datetime import datetime
 
 from fdat.ingestion.models.article import Article
+from fdat.util.time.timestamp import normalise_timestamp, filter_timestamp
 
 
 class FinnhubClient:
@@ -35,16 +36,25 @@ class FinnhubClient:
         articles = []
 
         for row in data:
-            articles.append(self._map_article(symbol, row))
+            article = self._map_article(symbol, row)
+
+            if filter_timestamp(article.timestamp, start_time, end_time):
+                continue
+
+            articles.append(article)
 
         return articles
 
 
     def _map_article(self, symbol, row):
+        timestamp = normalise_timestamp(row["datetime"])
+
         return Article(symbol=symbol,
-                       timestamp=row["datetime"],
-                       title=row["headline"],
-                       summary=row.get("summary"),
-                       content=row.get("content"),
-                       source=row["source"],
+                       timestamp=timestamp,
+
+                       title=str(row["headline"]),
+                       summary=str(row.get("summary")),
+                       content=str(row.get("content")),
+                       source=str(row["source"]),
+
                        provider="finnhub")

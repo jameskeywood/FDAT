@@ -17,7 +17,7 @@ from fdat.analysis.graphs.plot import plot_price, plot_price_and_analyst_consens
 from fdat.config.instruments import SYMBOLS
 from fdat.config.data import PROVIDERS
 
-from fdat.util.env import load_env
+from fdat.util.file.env import load_env
 
 
 class FDATApplication:
@@ -93,15 +93,15 @@ class FDATApplication:
             recommendation_df = ra_service.get_recommendations(symbol)
 
             if not price_df.empty:
-                plot_price(symbol, price_df, output=f"data/graphs/{symbol}_price.png")
+                plot_price(symbol, price_df, output=f"data/graphs/{symbol}_price.svg")
             if not price_df.empty and not recommendation_df.empty:
-                plot_price_and_analyst_consensus(symbol, price_df, recommendation_df, output=f"data/graphs/{symbol}_price_and_rec.png")
+                plot_price_and_analyst_consensus(symbol, price_df, recommendation_df, output=f"data/graphs/{symbol}_price_and_rec.svg")
         
         logging.info(f"Finished analysis")
 
 
     def run_batch(self, start_time, end_time): 
-        self.ingest_price(start_time, end_time, "1d")
+        self.ingest_price(start_time, end_time, "1h")
         self.ingest_recommendation(start_time, end_time)
         self.ingest_article(start_time, end_time)
 
@@ -118,7 +118,7 @@ class FDATApplication:
 
         load_env()
 
-        start_time = datetime.now(timezone.utc) - timedelta(days = 30)
+        start_time = datetime.now(timezone.utc) - timedelta(days = 35)
         end_time = datetime.now(timezone.utc)
 
         self.run_batch(start_time, end_time)
