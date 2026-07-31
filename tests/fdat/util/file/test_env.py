@@ -1,7 +1,7 @@
 import os
 import pytest
 
-from fdat.util.env import load_env
+from fdat.util.file.env import load_env
 
 
 def test_load_env(tmp_path, monkeypatch):

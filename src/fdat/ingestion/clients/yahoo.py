@@ -4,6 +4,8 @@ from datetime import datetime
 from fdat.ingestion.models.price import Price
 from fdat.ingestion.models.recommendation import Recommendation
 
+from fdat.util.time.timestamp import normalise_timestamp, filter_timestamp
+
 
 class YahooFinanceClient:
     
@@ -16,8 +18,8 @@ class YahooFinanceClient:
 
         ticker = yf.Ticker(symbol)
 
-        df = ticker.history(start=start_time.date().isoformat(),
-                            end=end_time.date().isoformat(),
+        df = ticker.history(start=start_time.date().isoformat(), # only accepts
+                            end=end_time.date().isoformat(),     # date inputs
                             interval=interval)
 
         if df.empty:
@@ -27,15 +29,20 @@ class YahooFinanceClient:
         prices = []
 
         for row in df.to_dict("records"):
-            prices.append(
-                self._map_price(symbol, row)        
-            )
+            price = self._map_price(symbol, row)
+
+            if filter_timestamp(price.timestamp, start_time, end_time):
+                continue
+
+            prices.append(price)
 
         return prices
 
     def _map_price(self, symbol, row):
+        timestamp=normalise_timestamp(row.get("Datetime", row.get("Date")))
+
         return Price(symbol=symbol,
-                     timestamp=row["Date"],
+                     timestamp=timestamp,
 
                      open=float(row["Open"]),
                      high=float(row["High"]),

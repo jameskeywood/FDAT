@@ -11,23 +11,31 @@ from fdat.analysis.math.recommendation import get_analyst_consensus_score
 logger = logging.getLogger(__name__)
 
 
-def plot_price(symbol: str, df: pd.DataFrame, output: str):
-    logger.info(f"Creating graph for {symbol} from {len(df)} rows")
+def plot_price(symbol: str, price_df: pd.DataFrame, output: str):
+    logger.info(f"Creating graph for {symbol}")
 
-    df = df.sort_values("timestamp")
+    prices = price_df.copy()
 
-    fig, ax = plt.subplots(figsize=(10, 5))
+    prices = prices.sort_values("timestamp")
+    prices = prices.set_index("timestamp")
 
-    ax.plot(df["timestamp"], df["close"])
-    ax.set_title(f"{symbol} Price")
-    ax.set_xlabel("Time")
-    ax.set_ylabel("Price")
-
-    fig.tight_layout()
+    custom_style = mpf.make_mpf_style(
+        base_mpf_style="yahoo",
+        y_on_right=False,
+    )
 
     Path(output).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output)
-    plt.close(fig)
+
+    mpf.plot(
+        prices,
+        type="candle",
+        style=custom_style,
+        title=f"\n{symbol} Price",
+        ylabel="Price ($)",
+        figsize=(12, 7),
+        tight_layout=True,
+        savefig=output,
+    )
 
 
 def plot_price_and_analyst_consensus(
@@ -38,8 +46,11 @@ def plot_price_and_analyst_consensus(
 ):
     logger.info(f"Creating graph for {symbol}")
 
-    prices = price_df.copy().sort_values("timestamp")
-    recommendations = recommendation_df.copy().sort_values("timestamp")
+    prices = price_df.copy()
+    prices = prices.sort_values("timestamp")
+
+    recommendations = recommendation_df.copy()
+    recommendations = recommendations.sort_values("timestamp")
 
     recommendations["score"] = recommendations.apply(
         lambda r: get_analyst_consensus_score(

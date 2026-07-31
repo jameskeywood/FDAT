@@ -4,6 +4,7 @@ import os
 from datetime import datetime
 
 from fdat.ingestion.models.article import Article
+from fdat.util.time.timestamp import normalise_timestamp
 
 
 class NewsApiClient:
@@ -22,8 +23,8 @@ class NewsApiClient:
             params={
                 "q": symbol,
                 "language": "en",
-                "from": start_time.isoformat(),
-                "to": end_time.isoformat(),
+                "from": start_time.isoformat(), # this accepts actual
+                "to": end_time.isoformat(),     # timestamp parameters
                 "pageSize": 100,
                 "sortBy": "publishedAt",
                 "apiKey": os.getenv("NEWS_API_KEY"),
@@ -43,8 +44,10 @@ class NewsApiClient:
         return articles
 
     def _map_article(self, symbol, row):
+        timestamp = normalise_timestamp(row["publishedAt"])
+
         return Article(symbol=symbol,
-                       timestamp=row["publishedAt"],
+                       timestamp=timestamp,
                        title=row["title"],
                        summary=row.get("description"),
                        content=row.get("content"),

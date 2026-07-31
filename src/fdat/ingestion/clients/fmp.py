@@ -5,6 +5,7 @@ import requests
 from datetime import datetime, UTC
 
 from fdat.ingestion.models.recommendation import Recommendation
+from fdat.util.time.timestamp import normalise_timestamp, filter_timestamp
 
 
 class FmpClient:
@@ -23,6 +24,8 @@ class FmpClient:
             "apikey": os.getenv("FMP_API_KEY"),
         }
 
+        # always returns the last 10 months of recommendations
+
         response = requests.get(url, params=params, timeout=10)
 
         if response.status_code != 200:
@@ -39,29 +42,20 @@ class FmpClient:
         recommendations = []
 
         for row in df.to_dict("records"):
-            timestamp = datetime.fromisoformat(row["date"]).replace(tzinfo=UTC)
 
-            if self._filter_date(timestamp, start_time, end_time):
+            recommendation = self._map_recommendation(row)
+
+            if filter_timestamp(recommendation.timestamp, start_time, end_time):
                 continue
 
-            recommendations.append(
-                    self._map_recommendation(timestamp, row)
-            )
+            recommendations.append(recommendation)
 
         return recommendations
 
-    
-    def _filter_date(self, timestamp, start_time, end_time):
-        if timestamp < start_time:
-            return True
-        
-        if timestamp > end_time:
-            return True
 
-        return False
+    def _map_recommendation(self, row):
+        timestamp = normalise_timestamp(row["date"])
 
-
-    def _map_recommendation(self, timestamp, row):
         return Recommendation(symbol=str(row["symbol"]),
                               timestamp=timestamp,
 
