@@ -48,9 +48,13 @@ class NewsApiClient:
 
         return Article(symbol=symbol,
                        timestamp=timestamp,
+
                        title=row["title"],
                        summary=row.get("description"),
                        content=row.get("content"),
                        source=row["source"]["name"],
+
+                       sentiment=None,
+
                        provider="newsapi")
 

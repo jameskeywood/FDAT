@@ -19,15 +19,19 @@ flowchart LR
     end
 	
 	H[(Iceberg warehouse)]
+	
+	subgraph Machine learning
+		I[Sentiment calculation]
+	end
 
     subgraph Transformation
-        I[Create database]
+        J[Create database]
     end
 	
-	J[(DuckDB database)]
+	K[(DuckDB database)]
 
 	subgraph User interface
-		K[Analyse data]	
+		L[Analyse data]	
 	end
 
     A <--> E
@@ -36,10 +40,12 @@ flowchart LR
     D <--> E
     E --> F
     F --> G
+	F --> I
 	G --> H
-	H --> I
-	I --> J
+	H --> J
+	I --> G
 	J --> K
+	K --> L	
 ```
 
 ## Goal state
@@ -70,19 +76,20 @@ flowchart LR
 	L[(Iceberg warehouse)]
 	
 	subgraph Machine learning
-		M[Train on data]
-		N[ML model]
+		M[Sentiment calculation]
+		N[Train on data]
+		O[ML model]
 	end
 	
 	subgraph Transactions
-		O[Load manual transactions]
-		P[Transaction API]
+		P[Load manual transactions]
+		Q[Transaction API]
 	end
 	
-	Q[Exchange]
+	R[Exchange]
 
 	subgraph User interface
-		R[Analyse data]	
+		S[Analyse data]	
 	end
 
     A <--> F
@@ -92,16 +99,18 @@ flowchart LR
     E <--> F	
     F --> G
 	G --> H
+	G --> M
 	H --> L
 	I --> K
 	J --> K
-	K --> N
-	L --> M
-	L --> R
-	M --> N
-	N --> P
-	O --> L
+	K --> O
+	L --> N
+	L --> S
+	M --> H
+	N --> O
+	O --> Q
 	P --> L
-	P --> Q
+	Q --> L
+	Q --> R	
 ```
 

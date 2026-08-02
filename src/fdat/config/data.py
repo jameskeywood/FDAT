@@ -1,6 +1,6 @@
 PROVIDERS = {
     "price": "yahoo",
     "recommendation": "fmp",
-    "article": "newsapi"
+    "article": "finnhub"
 }
 

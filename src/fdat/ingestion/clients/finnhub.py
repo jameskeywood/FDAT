@@ -57,4 +57,6 @@ class FinnhubClient:
                        content=str(row.get("content")),
                        source=str(row["source"]),
 
+                       sentiment=None,
+
                        provider="finnhub")
