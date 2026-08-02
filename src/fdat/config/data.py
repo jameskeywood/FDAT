@@ -1,11 +1,6 @@
 PROVIDERS = {
     "price": "yahoo",
     "recommendation": "fmp",
-    "article": "finnhub"
+    "article": "newsapi"
 }
 
-COOLDOWNS = {
-    "price": "1m",
-    "recommendation": "1d",
-    "article": "10m"
-}

@@ -10,81 +10,98 @@ flowchart LR
 		C[NewsAPI]
 		D[Finnhub]
     end
+	
+	E[Scheduler]
 
     subgraph Ingestion
-        E[API gateway]
-        F[Normalise to models]
+        F[API gateway]
+        G[Normalise to models]
     end
 	
-	G[(Iceberg warehouse)]
+	H[(Iceberg warehouse)]
 
     subgraph Transformation
-        H[Create database]
+        I[Create database]
     end
 	
-	I[(DuckDB database)]
+	J[(DuckDB database)]
 
 	subgraph User interface
-		J[Analyse data]	
+		K[Analyse data]	
 	end
 
-    A --> E
-    B --> E
-    C --> E
-    D --> E
+    A <--> E
+    B <--> E
+    C <--> E
+    D <--> E
     E --> F
-	F --> G
+    F --> G
 	G --> H
 	H --> I
 	I --> J
+	J --> K
 ```
 
 ## Goal state
 
 ```mermaid
 flowchart LR
-    subgraph Clients
+    subgraph History clients
         A[yfinance]
         B[FMP]
 		C[NewsAPI]
 		D[Finnhub]
 		E[GDELT]
     end
+	
+	F[Scheduler]
 
     subgraph Ingestion
-        F[Event listener]
-        G[Normalise to models]
+        G[API gateway]
+        H[Normalise to models]
     end
 	
-	H[(Iceberg warehouse)]
+	subgraph Live clients
+		I[Price]
+		J[News]
+		K[Event listener]	
+	end
+	
+	L[(Iceberg warehouse)]
 	
 	subgraph Machine learning
-		I[Train on data]
-		J[ML model]
+		M[Train on data]
+		N[ML model]
 	end
 	
 	subgraph Transactions
-		K[Load manual transactions]
-		L[Transaction API]
+		O[Load manual transactions]
+		P[Transaction API]
 	end
+	
+	Q[Exchange]
 
 	subgraph User interface
-		M[Analyse data]	
+		R[Analyse data]	
 	end
 
-    A --> F
-    B --> F
-    C --> F
-    D --> F
-    E --> F	
-	F --> G
-	F --> J
+    A <--> F
+    B <--> F
+    C <--> F
+    D <--> F
+    E <--> F	
+    F --> G
 	G --> H
-	H --> I
-	H --> M
-	I --> J	
-	J --> L
-	K --> H
-	L --> H	
+	H --> L
+	I --> K
+	J --> K
+	K --> N
+	L --> M
+	L --> R
+	M --> N
+	N --> P
+	O --> L
+	P --> L
+	P --> Q
 ```
 
