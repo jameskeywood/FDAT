@@ -3,6 +3,8 @@ from datetime import datetime
 
 from fdat.ingestion.services.base import FetchService
 
+from fdat.util.math.recommendation import get_analyst_consensus_score
+
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +27,15 @@ class RecommendationFetchService(FetchService):
                 logger.info(f"Fetching {symbol} recommendation")
 
                 models = self.client.fetch_recommendation(symbol, start_time, end_time)
+
+                # process consensus score
+                for model in models:
+                    consensus = get_analyst_consensus_score(model.strongBuy,
+                                                            model.buy,
+                                                            model.hold,
+                                                            model.sell,
+                                                            model.strongSell)
+                    model.consensus = consensus
 
                 if models is not None:
                     self.writer.write("market.recommendations", models)

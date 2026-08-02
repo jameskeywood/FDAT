@@ -1,6 +1,6 @@
 import pytest
 
-from fdat.analysis.math.recommendation import get_analyst_consensus_score
+from fdat.util.math.recommendation import get_analyst_consensus_score
 
 
 @pytest.mark.parametrize(

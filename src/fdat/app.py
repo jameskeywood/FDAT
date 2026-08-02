@@ -10,9 +10,9 @@ from fdat.ingestion.storage.iceberg import IcebergWriter
 
 from fdat.transformation.pipeline import TransformationPipeline
 
-from fdat.analysis.services.price import PriceAnalysisService
-from fdat.analysis.services.recommendation import RecommendationAnalysisService
-from fdat.analysis.graphs.plot import plot_price, plot_price_and_analyst_consensus
+#from fdat.analysis.services.price import PriceAnalysisService
+#from fdat.analysis.services.recommendation import RecommendationAnalysisService
+#from fdat.analysis.graphs.plot import plot_price, plot_price_and_analyst_consensus
 
 from fdat.config.instruments import SYMBOLS
 from fdat.config.data import PROVIDERS
@@ -81,6 +81,7 @@ class FDATApplication:
         logging.info(f"Finished transformation")
 
 
+    '''
     # start_time and end_time unused
     def analyse(self, start_time: datetime, end_time: datetime):
         logging.info(f"Starting analysis")
@@ -98,4 +99,5 @@ class FDATApplication:
                 plot_price_and_analyst_consensus(symbol, price_df, recommendation_df, output=f"data/graphs/{symbol}_price_and_rec.svg")
         
         logging.info(f"Finished analysis")
+    '''
 
