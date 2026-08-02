@@ -14,7 +14,7 @@ class YahooFinanceClient:
         symbol: str,
         start_time: datetime,
         end_time: datetime,
-        interval: str = "1d") -> list[Price] | None:
+        interval: str) -> list[Price] | None:
 
         ticker = yf.Ticker(symbol)
 

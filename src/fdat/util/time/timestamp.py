@@ -1,7 +1,7 @@
 from datetime import datetime, UTC
 
 
-def normalise_timestamp(timestamp: datetime | str) -> datetime:
+def normalise_timestamp(timestamp: datetime | str | int) -> datetime:
 
     if isinstance(timestamp, str):
         timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
