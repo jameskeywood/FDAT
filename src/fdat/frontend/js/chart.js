@@ -107,6 +107,7 @@ export function updatePrice(ohlcv) {
 
 }
 
+/* no buckets causes issues with rendering, duplicate timestamps
 export function updateSentiment(sentiment) {
 
     sentimentSeries.setData(
@@ -119,6 +120,33 @@ export function updateSentiment(sentiment) {
 
         }))
 
+    );
+
+}
+*/
+
+export function updateSentiment(sentiment) {
+
+    const buckets = new Map();
+
+    for (const item of sentiment) {
+
+        const time = Math.floor(new Date(item.timestamp).getTime() / 1000);
+        const bucket = Math.floor(time / 600) * 600;
+
+        const current = buckets.get(bucket) ?? { sum: 0, count: 0 };
+
+        current.sum += item.sentiment;
+        current.count++;
+
+        buckets.set(bucket, current);
+    }
+
+    sentimentSeries.setData(
+        [...buckets].map(([time, { sum, count }]) => ({
+            time,
+            value: sum / count
+        }))
     );
 
 }
