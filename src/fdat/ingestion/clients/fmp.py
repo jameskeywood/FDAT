@@ -65,4 +65,6 @@ class FmpClient:
                               sell=int(row["analystRatingsSell"]),
                               strongSell=int(row["analystRatingsStrongSell"]),
 
+                              consensus=None,
+
                               provider="fmp")

@@ -48,11 +48,6 @@ class FDATScheduler:
                 name="transform",
                 run_time=time(hour=12, minute=00),
                 function=self.app.transform
-            ),
-            Job(
-                name="analyse",
-                run_time=time(hour=12, minute=00),
-                function=self.app.analyse
             )
         ]
 

@@ -12,4 +12,6 @@ class Recommendation(IcebergModel):
     sell: int
     strongSell: int
 
+    consensus: float | None
+
     provider: str
