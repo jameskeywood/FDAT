@@ -5,19 +5,12 @@ import uvicorn
 from threading import Thread
 
 from fdat.scheduler import FDATScheduler
+from fdat.util.logging.levels import setup_logging_levels
 from fdat.util.file.env import load_env
 
 
 def main():
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
-    )
-
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    logging.getLogger("huggingface_hub").setLevel(logging.WARNING)
-    logging.getLogger("transformers").setLevel(logging.WARNING)
-    
+    setup_logging_levels() 
     load_env()
 
     scheduler = FDATScheduler()
@@ -26,3 +19,7 @@ def main():
     thread.start()
 
     uvicorn.run("fdat.api.main:app", host="127.0.0.1", port=8000)
+
+
+if __name__ == "__main__":
+    main()

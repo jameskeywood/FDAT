@@ -4,7 +4,7 @@ import os
 from datetime import datetime
 
 from fdat.ingestion.models.article import Article
-from fdat.util.time.timestamp import normalise_timestamp
+from fdat.util.time.timestamp import normalise_timestamp, filter_timestamp
 
 
 class NewsApiClient:
@@ -39,7 +39,12 @@ class NewsApiClient:
         articles = []
 
         for row in data["articles"]:
-            articles.append(self._map_article(symbol, row))
+            article = self._map_article(symbol, row)
+
+            if filter_timestamp(article.timestamp, start_time, end_time):
+                continue
+
+            articles.append(article)
 
         return articles
 
