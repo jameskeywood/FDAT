@@ -1,13 +1,22 @@
-import { getOhlcv, getSymbols } from "./api.js";
-import { initialiseChart, updateChart } from "./chart.js";
+import {
+    getOhlcv,
+    getSentiment,
+    getConsensus,
+    getSymbols
+} from "./api.js";
+
+import {
+    initialiseChart,
+    updatePrice,
+    updateSentiment,
+    updateConsensus
+} from "./chart.js";
 
 async function loadSymbols() {
 
     const select = document.getElementById("symbol");
 
     const response = await getSymbols();
-
-	console.log(response)
 
     for (const item of response.symbols) {
 
@@ -22,28 +31,38 @@ async function loadSymbols() {
 
 }
 
-async function loadChart() {
+async function loadSymbol() {
 
     const symbol = document.getElementById("symbol").value;
 
     if (!symbol)
         return;
 
-    const response = await getOhlcv(symbol);
+    const [ohlcv, sentiment, consensus] = await Promise.all([
 
-    updateChart(response.ohlcv);
+        getOhlcv(symbol),
+        getSentiment(symbol),
+        getConsensus(symbol)
+
+    ]);
+
+    updatePrice(ohlcv.ohlcv);
+    updateSentiment(sentiment.sentiment);
+    updateConsensus(consensus.consensus);
 
 }
 
 async function main() {
 
-    initialiseChart(document.getElementById("chart"));
+    initialiseChart(
+        document.getElementById("chart")
+    );
 
     await loadSymbols();
 
     document
         .getElementById("symbol")
-        .addEventListener("change", loadChart);
+        .addEventListener("change", loadSymbol);
 
 }
 
