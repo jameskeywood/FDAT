@@ -3,6 +3,8 @@ from datetime import datetime
 
 from fdat.ingestion.services.base import FetchService
 
+from fdat.ml.sentiment.finbert import FinbertClassifier
+
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +27,12 @@ class ArticleFetchService(FetchService):
                 logger.info(f"Fetching {symbol} articles")
 
                 models = self.client.fetch_article(symbol, start_time, end_time)
+
+                # process sentiment score
+                classifier = FinbertClassifier()
+                for model in models:
+                    sentiment = classifier.calculate_sentiment(model.title, model.summary)
+                    model.sentiment = sentiment
 
                 if models is not None:
                     self.writer.write("news.articles", models)

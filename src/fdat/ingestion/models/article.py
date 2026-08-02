@@ -12,4 +12,6 @@ class Article(IcebergModel):
     content: str | None
     source: str
 
+    sentiment: float | None
+
     provider: str
